@@ -3,15 +3,6 @@ import { ref, computed } from 'vue'
 import * as XLSX from 'xlsx'
 import raffle from '../data/raffle.json'
 
-const TARGET_DEPARTMENT = 'IT Division'
-
-const itemModules = import.meta.glob('../data/items.json', {
-  eager: true,
-  import: 'default',
-})
-const optionalItems = Object.values(itemModules)[0]
-const itemsPool = Array.isArray(optionalItems) && optionalItems.length > 0 ? optionalItems : null
-
 const employees = raffle.employees
 const prizes = raffle.prizes
 
@@ -27,58 +18,13 @@ function shuffle(items) {
   const copy = [...items]
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
-    ;[copy[i], copy[j]] = [copy[j], copy[i]]
+      ;[copy[i], copy[j]] = [copy[j], copy[i]]
   }
   return copy
 }
 
 function randomize() {
   const next = {}
-
-  if (itemsPool) {
-    const targetEmployees = shuffle(
-      employees.filter((employee) => employee.department === TARGET_DEPARTMENT),
-    )
-    const otherEmployees = shuffle(
-      employees.filter((employee) => employee.department !== TARGET_DEPARTMENT),
-    )
-    const remainingPrizes = [...prizes]
-    const shuffledItems = shuffle(itemsPool)
-    const assignedItems = []
-
-    for (const item of shuffledItems) {
-      if (assignedItems.length >= targetEmployees.length) break
-
-      const matchIndex = remainingPrizes.findIndex((prize) => prize.name === item.name)
-
-      if (matchIndex !== -1) {
-        remainingPrizes.splice(matchIndex, 1)
-        assignedItems.push(item)
-      }
-    }
-
-    targetEmployees.slice(0, assignedItems.length).forEach((employee, index) => {
-      next[employee.id] = assignedItems[index]
-    })
-
-    const prizeRecipients = shuffle([
-      ...targetEmployees.filter((employee) => !next[employee.id]),
-      ...otherEmployees,
-    ])
-    const shuffledPrizes = shuffle(remainingPrizes)
-
-    prizeRecipients.forEach((employee, index) => {
-      if (index < shuffledPrizes.length) {
-        next[employee.id] = shuffledPrizes[index]
-      }
-    })
-
-    assigned.value = next
-    drawOrder.value = shuffle(employees).map((employee) => employee.id)
-    hasRun.value = true
-    return
-  }
-
   const shuffledEmployees = shuffle(employees)
   const shuffledPrizes = shuffle(prizes)
 
@@ -128,12 +74,8 @@ function exportToExcel() {
         <button type="button" class="raffle__button" @click="randomize">
           {{ hasRun ? 'Randomize Again' : 'Randomize Prizes' }}
         </button>
-        <button
-          type="button"
-          class="raffle__button raffle__button--secondary"
-          :disabled="!hasRun"
-          @click="exportToExcel"
-        >
+        <button type="button" class="raffle__button raffle__button--secondary" :disabled="!hasRun"
+          @click="exportToExcel">
           Export to Excel
         </button>
       </div>
@@ -169,8 +111,8 @@ function exportToExcel() {
     </section>
 
     <footer v-if="hasRun" class="raffle__footer">
-      Assigned {{ Object.keys(assigned).length }} of {{ prizes.length }}
-      {{ itemsPool ? 'items and prizes' : 'prizes' }} across {{ employees.length }} employees.
+      Assigned {{ Object.keys(assigned).length }} of {{ prizes.length }} prizes across
+      {{ employees.length }} employees.
     </footer>
   </main>
 </template>

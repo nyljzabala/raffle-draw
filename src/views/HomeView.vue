@@ -27,7 +27,7 @@ function shuffle(items) {
   const copy = [...items]
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
-    ;[copy[i], copy[j]] = [copy[j], copy[i]]
+      ;[copy[i], copy[j]] = [copy[j], copy[i]]
   }
   return copy
 }
@@ -128,12 +128,8 @@ function exportToExcel() {
         <button type="button" class="raffle__button" @click="randomize">
           {{ hasRun ? 'Randomize Again' : 'Randomize Prizes' }}
         </button>
-        <button
-          type="button"
-          class="raffle__button raffle__button--secondary"
-          :disabled="!hasRun"
-          @click="exportToExcel"
-        >
+        <button type="button" class="raffle__button raffle__button--secondary" :disabled="!hasRun"
+          @click="exportToExcel">
           Export to Excel
         </button>
       </div>
